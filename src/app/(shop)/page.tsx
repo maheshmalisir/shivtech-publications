@@ -28,7 +28,7 @@ function Shelf({ title, group, all }: { title: string; group: "board" | "entranc
   return (
     <div className="mt-10">
       <h3 className="text-[1.35rem]">{title}</h3>
-      <ul className={`noscroll -mx-4 mt-5 flex snap-x gap-5 overflow-x-auto px-4 pt-3 md:mx-0 md:grid md:gap-8 md:px-0 ${group === "board" ? "md:grid-cols-5" : "md:grid-cols-3"}`}>
+      <ul className={`noscroll -mx-4 mt-5 flex snap-x scroll-px-4 gap-5 overflow-x-auto px-4 pt-3 md:mx-0 md:grid md:gap-8 md:px-0 ${group === "board" ? "md:grid-cols-5" : "md:grid-cols-3"}`}>
         {list.map((x) => {
           const b = all.find((k) => k.series === x.slug);
           return (

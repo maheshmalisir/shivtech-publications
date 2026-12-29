@@ -73,7 +73,7 @@ export default async function BookPage({ params }: P) {
       {related.length > 0 && (
         <section aria-labelledby="related" className="mt-16">
           <h2 id="related">Goes well with this book</h2>
-          <ul className="noscroll -mx-4 mt-6 flex snap-x gap-5 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">{related.map((r) => <li key={r.id} className="w-44 shrink-0 snap-start sm:w-52"><BookCard book={r} /></li>)}</ul>
+          <ul className="noscroll -mx-4 mt-6 flex snap-x scroll-px-4 gap-5 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">{related.map((r) => <li key={r.id} className="w-44 shrink-0 snap-start sm:w-52"><BookCard book={r} /></li>)}</ul>
         </section>
       )}
       <section className="mt-16 flex items-center gap-5 rounded-[20px] p-6 md:p-8" style={{ background: series.tint }}>
