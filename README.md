@@ -29,7 +29,25 @@ The last version that used PostgreSQL is kept on the `postgres-version` branch.
 5. Create a mailbox and set `SMTP_HOST=smtp.hostinger.com`, `SMTP_PORT=465`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`.
 6. Add the Razorpay test keys, then the live keys. To open the store to everyone, remove `SITE_PASSWORD` and restart the app.
 
-These steps follow Hostinger's help pages and have not been run on a real Hostinger account yet.
+Hostinger's build servers need the webpack build for this Next.js version, which `npm run build` already uses. These steps follow Hostinger's help pages and have not been run on a real account yet.
+
+## Test it free on GoDaddy Node.js Hosting
+
+The free preview needs no card, is visible only to the signed-in owner, and is removed after 30 days (GoDaddy's help page). GoDaddy builds the code itself and fills in the `DB_*` values.
+
+1. `scripts/package-source.sh store.zip` packs the committed code. Upload it as a new Node.js app, or connect this repository.
+2. Add the secrets `ADMIN_EMAIL` and `ADMIN_PASSWORD`, then restart the app. Once the preview address is known, add it as `SITE_URL` too.
+
+GoDaddy blocks outside email servers, so order emails do not go out there. Leave the `SMTP_*` values empty.
+
+## Put it on a host with cPanel (MilesWeb and others)
+
+`scripts/package.sh store.zip` builds the store and packs it ready to run, so nothing is built on the host (a build needs about 1 GB of memory; the running store used 110 MB idle and about 530 MB under heavy load).
+
+1. Create a MySQL database and user in cPanel.
+2. Upload the zip to a new folder in the home directory (not `public_html`) and extract it.
+3. In **Setup Node.js App** create an app: Node.js 22, mode Production, that folder as the application root, startup file `app.js`. Do not press "Run NPM Install".
+4. Add the variables listed in the Hostinger steps, then restart the app.
 
 ## Settings
 
