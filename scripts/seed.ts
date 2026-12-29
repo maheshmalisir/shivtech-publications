@@ -7,6 +7,7 @@ import { banners, books } from "../src/db/schema";
 import { seriesBy, type SeriesSlug } from "../src/lib/catalogue";
 import { slugify } from "../src/lib/format";
 
+const BESTSELLERS = ["SM301", "SA102", "SP202", "SS401", "SJ602"]; // a starting pick; change it in the admin
 const STARTING_STOCK = 100;
 type Row = [code: string, series: SeriesSlug, standard: number, exam: string, subject: string, pages: number, price: number, soon?: true];
 const CATALOGUE: Row[] = [
@@ -28,15 +29,15 @@ async function main() {
     const s = seriesBy(series);
     const title = `${s.name} ${subject || exam} Std. ${standard}`;
     return {
-      code, title, slug: slugify(title), series, standard, exam, subject, pages, mrp: price * 100, price: price * 100, stock: soon ? 0 : STARTING_STOCK, comingSoon: Boolean(soon),
+      code, title, slug: slugify(title), series, standard, exam, subject, pages, mrp: price * 100, price: price * 100, stock: soon ? 0 : STARTING_STOCK, comingSoon: Boolean(soon), featured: BESTSELLERS.includes(code),
       description: `${subject ? `${subject} for Std. ${standard} Science` : `${exam} preparation for Std. ${standard}`}, from the ${s.name} series. ${s.about}`,
     };
   })).onConflictDoNothing().returning({ id: books.id });
   if (!(await db.select().from(banners).limit(1)).length) await db.insert(banners).values([
-    { title: "Books that walk with you to the board exam", subtitle: "SSC and HSC books from Shivtech Publications, delivered to your door.", ctaLabel: "Browse all books", ctaHref: "/books", theme: "sky", mascot: "backpack", sort: 1 },
-    { title: "Preparing for NEET? Meet Shiv Sanjivani", subtitle: "NEET preparation for Std. 11 and Std. 12.", ctaLabel: "See Shiv Sanjivani", ctaHref: "/series/shiv-sanjivani", theme: "coral", mascot: "hero", sort: 2 },
-    { title: "One book for each science subject", subtitle: "Physics, Chemistry, Maths and Biology in the Shiv Aarambh series.", ctaLabel: "See Shiv Aarambh", ctaHref: "/series/shiv-aarambh", theme: "leaf", mascot: "idea", sort: 3 },
-    { title: "Ordering for a school or class?", subtitle: "Tell us the titles and copies you need and our team will send a quotation.", ctaLabel: "Request a quotation", ctaHref: "/bulk-orders", theme: "sun", mascot: "teacher", sort: 4 },
+    { title: "Learning Made Simpler.|Success Made Stronger.", subtitle: "Quality educational books for school, board and entrance preparation.", ctaLabel: "Explore Our Books", ctaHref: "/series", cta2Label: "Shop Now", cta2Href: "/books", art: "stack", theme: "sky", mascot: "backpack", sort: 1 },
+    { title: "Preparing for NEET?|Meet Shiv Sanjivani.", subtitle: "NEET preparation for Std. 11 and Std. 12.", ctaLabel: "See Shiv Sanjivani", ctaHref: "/series/shiv-sanjivani", theme: "coral", mascot: "hero", sort: 2 },
+    { title: "Four science subjects.|Shiv Aarambh.", subtitle: "Physics, Chemistry, Maths and Biology books for JEE, NEET and MHT-CET preparation.", ctaLabel: "See Shiv Aarambh", ctaHref: "/series/shiv-aarambh", theme: "leaf", mascot: "idea", sort: 3 },
+    { title: "Books for your school,|in one order.", subtitle: "Tell us the titles and copies you need and our team will send a quotation.", ctaLabel: "Request a quotation", ctaHref: "/bulk-orders", theme: "sun", mascot: "teacher", sort: 4 },
   ]);
   console.log(`${made.length} books added, ${CATALOGUE.length - made.length} already present.`);
 }

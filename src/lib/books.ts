@@ -51,7 +51,8 @@ export async function findBooks(f: Filters) {
     f.max ? lte(books.price, f.max * 100) : undefined,
     f.inStock ? and(gte(books.stock, 1), eq(books.comingSoon, false)) : undefined,
   );
-  const order = f.sort === "price-low" ? [asc(books.price)] : f.sort === "price-high" ? [desc(books.price)] : f.sort === "newest" ? [desc(books.createdAt)]
+  const sold = sql`(select coalesce(sum(i.qty), 0) from order_items i join orders o on o.id = i.order_id where i.book_id = ${books.id} and o.status in ('confirmed', 'packed', 'shipped', 'delivered'))`;
+  const order = f.sort === "bestselling" ? [asc(books.comingSoon), desc(sold), desc(books.featured), asc(books.code)] : f.sort === "price-low" ? [asc(books.price)] : f.sort === "price-high" ? [desc(books.price)] : f.sort === "newest" ? [desc(books.createdAt)]
     : f.sort === "title" ? [asc(books.title)] : [asc(books.comingSoon), desc(books.featured), asc(books.code)];
   const [rows, [{ n }]] = await Promise.all([
     db.select().from(books).where(where).orderBy(...order, asc(books.id)).limit(PAGE_SIZE).offset((f.page - 1) * PAGE_SIZE),
@@ -65,6 +66,10 @@ export const booksInSeries = (slug: string) => db.select().from(books).where(and
 export const relatedBooks = (b: { id: number; standard: number; series: string; subject: string }) =>
   db.select().from(books).where(and(eq(books.active, true), ne(books.id, b.id), b.series === COMPUTER ? eq(books.series, b.series) : and(eq(books.standard, b.standard), ne(books.series, COMPUTER))))
     .orderBy(asc(books.comingSoon), desc(eq(books.series, b.series)), sql`abs(${books.standard} - ${b.standard})`, asc(books.id)).limit(6);
+/** Real sales first, then the books marked as bestsellers in the admin. */
+export const bestsellers = async (n: number) => (await findBooks(parseFilters({ sort: "bestselling" }))).rows.filter((b) => !b.comingSoon).slice(0, n);
+/** Which series each class has, for the menus. */
+export const menuSeries = cache(() => db.selectDistinct({ standard: books.standard, series: books.series }).from(books).where(eq(books.active, true)));
 export const homeBooks = () => db.select().from(books).where(eq(books.active, true)).orderBy(asc(books.comingSoon), desc(books.featured), asc(books.code), asc(books.id));
 /** Filter choices that at least one live book has. */
 export async function facets() {

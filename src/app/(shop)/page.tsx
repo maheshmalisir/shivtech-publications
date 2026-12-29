@@ -1,66 +1,49 @@
-import Link from "next/link";
+import { ArrowRight, Award, BookOpen, BookOpenCheck, ClipboardCheck, GraduationCap, Laptop, Lightbulb, MonitorSmartphone, School, Target, Users, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
-import { BookGrid } from "@/components/book-card";
-import { BookCover } from "@/components/book-cover";
-import { FeaturedTabs } from "@/components/featured-tabs";
+import Link from "next/link";
+import { ClassArt } from "@/components/art";
+import { Price } from "@/components/book-card";
+import { BookCover, type CoverBook } from "@/components/book-cover";
+import { BookRow } from "@/components/book-row";
+import { AddButton, WishButton } from "@/components/buy";
 import { Hero } from "@/components/hero";
 import { JsonLd } from "@/components/json-ld";
 import { Shiva } from "@/components/mascot";
 import type { Book } from "@/db/schema";
-import { homeBooks, liveBanners } from "@/lib/books";
-import { classOf, CLASSES, COMPUTER, SERIES } from "@/lib/catalogue";
-import { deliveryNote, getSettings, onlinePaymentReady, siteUrl } from "@/lib/settings";
+import { bestsellers, homeBooks, liveBanners } from "@/lib/books";
+import { classOf, CLASSES, COMPUTER, SERIES, seriesBy } from "@/lib/catalogue";
+import { getSettings, siteUrl } from "@/lib/settings";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /** Three covers that belong with a banner, chosen from where its button leads. */
-function booksFor(href: string, all: Book[], i: number) {
+function booksFor(href: string, all: Book[]) {
   const slug = href.split("/").pop();
   const same = all.filter((b) => b.series === slug || classOf(b).slug === slug);
-  const pool = same.length >= 3 ? same : all;
-  const picks = SERIES.flatMap((s) => pool.filter((b) => b.series === s.slug).slice(0, 1)).slice(i);
-  return (picks.length >= 3 ? picks : pool).slice(0, 3);
+  const mixed = SERIES.flatMap((s) => all.filter((b) => b.series === s.slug).slice(0, 1));
+  return (same.length ? same : mixed).slice(0, 3);
 }
+const computerCover = (standard: number): CoverBook => ({ title: `Computer book for Std. ${standard}`, series: COMPUTER, standard, subject: "Computer", exam: "", medium: "", coverUrl: null });
 
-/** One cover from each series, standing on a shelf. */
-function Shelf({ title, group, all }: { title: string; group: "board" | "entrance"; all: Book[] }) {
-  const list = SERIES.filter((x) => x.group === group);
-  return (
-    <div className="mt-10">
-      <h3 className="text-[1.35rem]">{title}</h3>
-      <ul className={`noscroll -mx-4 mt-5 flex snap-x scroll-px-4 gap-5 overflow-x-auto px-4 pt-3 md:mx-0 md:grid md:gap-8 md:px-0 ${group === "board" ? "md:grid-cols-5" : "md:grid-cols-3"}`}>
-        {list.map((x) => {
-          const b = all.find((k) => k.series === x.slug);
-          return (
-            <li key={x.slug} className={`w-40 shrink-0 snap-start ${group === "board" ? "md:w-auto" : "md:w-auto"}`}>
-              <Link href={`/series/${x.slug}`} className={`group block ${group === "entrance" ? "md:grid md:grid-cols-[9.5rem_1fr] md:items-center md:gap-5" : ""}`}>
-                <div className="border-b-[6px] border-[#c9d8ea] px-2">{b ? <BookCover book={b} sizes="200px" className="lift origin-bottom" /> : <div className="book" style={{ background: x.color }} />}</div>
-                <div className="pt-4">
-                  <p className="font-semibold leading-tight" style={{ color: x.ink }}><span lang={x.slug === "shiv-sure" ? "en" : "mr"} className="block text-xl">{x.native}</span>{x.meaning}</p>
-                  <h4 className="mt-1 text-[1.35rem] group-hover:underline">{x.name}</h4>
-                  <p className="mt-1 leading-snug">{x.line}</p>
-                </div>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
+const FEATURES = [
+  { I: BookOpenCheck, t: "Curriculum Aligned", d: "As per Maharashtra State Board syllabus" }, { I: Target, t: "Exam Focused", d: "Board and entrance examination preparation" },
+  { I: Lightbulb, t: "Concept Clarity", d: "Simple, structured and student-friendly content" }, { I: Award, t: "Trusted by Teachers", d: "Preferred by students, parents and schools" },
+];
+const CLASS_LOOK = [{ bg: "#e3f1fe", go: "#4d9fe8" }, { bg: "#eee8fc", go: "#8d6be0" }, { bg: "#ffe7ed", go: "#e8718f" }, { bg: "#e3f8e8", go: "#5abf7c" }];
+const MAIN_SERIES = [{ slug: "shiv-margdarshan", I: BookOpen }, { slug: "shiv-aarambh", I: Target }, { slug: "shiv-prayaas", I: ClipboardCheck }, { slug: COMPUTER, I: Laptop }];
 
-const classHref = (c: (typeof CLASSES)[number]) => (c.series ? `/series/${c.series}` : `/class/${c.slug}`);
+const Title = ({ id, children, href, more }: { id: string; children: React.ReactNode; href: string; more: string }) => (
+  <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6"><h2 id={id} className="rule">{children}</h2><Link href={href} className="more">{more}<ArrowRight size={18} aria-hidden /></Link></div>
+);
 
 export default async function Home() {
-  const [all, banners, s] = await Promise.all([homeBooks(), liveBanners(), getSettings()]);
-  const computer = all.filter((b) => b.series === COMPUTER).sort((a, b) => a.standard - b.standard);
-  const tabs = CLASSES.map((c) => ({ c, books: all.filter((b) => classOf(b).slug === c.slug).slice(0, 8) })).filter((t) => t.books.length);
-  const facts = [
-    ["Pay your way", [onlinePaymentReady() && "UPI, cards and net banking", s.codEnabled === "true" && "cash on delivery"].filter(Boolean).join(", or ") || "Simple, secure checkout", "secure"],
-    ["Delivery across India", deliveryNote(s), "globe"],
-    ["Straight from the publisher", "Original books, sent by us", "books"],
-  ].map(([t, d, m]) => ({ t, d: d.charAt(0).toUpperCase() + d.slice(1), m }));
-
+  const [all, best, banners, s] = await Promise.all([homeBooks(), bestsellers(10), liveBanners(), getSettings()]);
+  const hasComputer = all.filter((b) => b.series === COMPUTER);
+  const others = SERIES.filter((x) => !MAIN_SERIES.some((m) => m.slug === x.slug));
+  const portals = [
+    { t: "Classes Login", d: "For Shiv Science Classes", href: s.portalClasses, I: GraduationCap, c: "#0f7be0", bg: "#eef6ff" }, { t: "Schools Login", d: "For partner schools and institutions", href: s.portalSchools, I: School, c: "#e07b00", bg: "#fff7ea" },
+    { t: "Students Login", d: "Study material, assignments and more", href: s.portalStudents, I: Users, c: "#1c9a52", bg: "#ecfaf0" }, { t: "Parents Login", d: "Progress, attendance and updates", href: s.portalParents, I: UsersRound, c: "#d4183d", bg: "#fff0f3" },
+  ];
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
@@ -68,76 +51,90 @@ export default async function Home() {
         { "@type": "WebSite", name: "Shivtech Publications", url: siteUrl(), publisher: { "@id": `${siteUrl()}/#org` } },
       ] }} />
       {!banners.length && <h1 className="sr-only">Shivtech Publications bookstore</h1>}
-      <Hero slides={banners.map((banner, i) => ({ banner, books: booksFor(banner.ctaHref, all, i) }))} />
+      <Hero slides={banners.map((banner) => ({ banner, books: booksFor(banner.ctaHref, all) }))} />
 
-      <section aria-labelledby="by-class" className="wrap pt-14 md:pt-16">
-        <h2 id="by-class">Which class are you in?</h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Why our books" className="border-b border-line bg-white py-6 shadow-[0_6px_16px_-12px_rgb(7_28_85/0.35)]">
+        <ul className="wrap grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-line">
+          {FEATURES.map(({ I, t, d }) => <li key={t} className="flex items-center gap-4 lg:justify-center lg:px-3"><I size={42} strokeWidth={1.7} className="shrink-0 text-[#f09a00]" aria-hidden /><div className="leading-snug"><h2 className="!text-[1.1rem]">{t}</h2><p className="max-w-[24ch]">{d}</p></div></li>)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="by-class" className="wrap pt-9">
+        <Title id="by-class" href="/books" more="View All Books">Shop by Standard</Title>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {CLASSES.map((c, i) => (
-            <li key={c.slug}>
-              <Link href={classHref(c)} className="group flex h-full min-h-36 items-end overflow-hidden rounded-card lg:min-h-64 lg:flex-col lg:items-stretch" style={{ background: ["#ffedbf", "#dfeffe", "#ffe0d8", "#dbf3de"][i] }}>
-                <div className="grow self-center p-5 lg:self-stretch lg:pb-0">
-                  <h3 className="text-[1.45rem]">{c.series ? <>Computer Books<br />Std. 1 to 10</> : c.name}</h3>
-                  <p className="mt-1 leading-snug">{c.line}</p>
-                </div>
-                <Shiva pose={c.mascot} sizes="220px" className="lift mr-2 h-32 w-36 shrink-0 lg:mr-0 lg:h-36 lg:w-full" />
-              </Link>
-            </li>
+            <li key={c.slug}><Link href={c.series ? `/series/${c.series}` : `/class/${c.slug}`} className="group flex h-full min-h-36 items-center gap-3.5 rounded-2xl p-4 pr-3" style={{ background: CLASS_LOOK[i].bg }}>
+              <ClassArt kind={c.slug} className="w-[5.75rem] shrink-0" />
+              <span className="flex grow flex-col self-stretch"><span className="font-display text-[1.35rem] font-bold leading-[1.1] text-navy">{c.series ? <>Computer Books<span className="block text-base">Std. 1 to 10</span></> : c.name}</span><span className="mt-1.5 leading-snug">{c.line.replace(/\.$/, "")}</span><span className="go ml-auto mt-auto" style={{ background: CLASS_LOOK[i].go }}><ArrowRight size={18} aria-hidden /></span></span>
+            </Link></li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="featured" className="wrap pt-16 md:pt-20">
-        <h2 id="featured" className="mb-5">Choose your books</h2>
-        <FeaturedTabs start={[...tabs].sort((a, b) => b.books.length - a.books.length)[0]?.c.slug} tabs={tabs.map(({ c, books }) => ({ id: c.slug, label: c.short.replace("–", " to "), href: classHref(c), content: <BookGrid books={books} /> }))} />
-      </section>
-
-      <section aria-labelledby="series" className="mt-16 bg-paper py-14 md:mt-20 md:py-20">
-        <div className="wrap">
-          <h2 id="series">Find your series</h2>
-          <p className="mt-3 max-w-[62ch] text-lg">Every Shiv series has its own purpose. Start with the exam you are preparing for.</p>
-          <Shelf title="For school and board exams" group="board" all={all} />
-          <Shelf title="For entrance exams" group="entrance" all={all} />
-        </div>
-      </section>
-
-      <section aria-labelledby="computer" className="wrap pt-16 md:pt-20">
-        {computer.length > 0 ? (
-          <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.7fr] lg:gap-14">
-            <div>
-              <h2 id="computer">A computer book for every class</h2>
-              <p className="mt-3 text-lg">Std. 1 to Std. 10. Choose your child’s class.</p>
-              <Link href="/series/shivtech-computer-books" className="btn btn-line mt-5">See the full series</Link>
-            </div>
-            <ul className="grid grid-cols-5 gap-x-2.5 gap-y-5 sm:gap-x-5">
-              {computer.slice(0, 10).map((b) => (
-                <li key={b.id}><Link href={`/books/${b.slug}`} className="group block text-center font-display font-semibold text-navy"><BookCover book={b} sizes="140px" className="lift" /><span className="mt-2 block text-[0.95rem] sm:text-base">Std. {b.standard}</span></Link></li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <div className="grid items-end gap-4 overflow-hidden rounded-[20px] bg-leaf-soft md:grid-cols-[1.35fr_1fr]">
-            <div className="p-7 pb-2 md:p-12"><h2 id="computer">Computer books for Std. 1 to 10</h2><p className="mt-3 max-w-[48ch] text-lg">Our computer series is on its way to the online store. Schools can ask about it today.</p><Link href="/series/shivtech-computer-books" className="btn mt-6">About the series</Link></div>
-            <Shiva pose="desk" sizes="380px" className="mx-auto h-52 w-72 md:h-72 md:w-96" />
-          </div>
-        )}
-      </section>
-
-      <section aria-labelledby="schools" className="wrap pt-16 md:pt-20">
-        <div className="relative grid items-end overflow-hidden rounded-[20px] bg-navy md:grid-cols-[1.35fr_1fr]">
-          <div className="p-7 pb-4 text-[#d5e2f5] md:p-12">
-            <h2 id="schools" className="!text-white">Buying for a school, class or library?</h2>
-            <p className="mt-3 max-w-[48ch] text-lg">Send us the classes, titles and number of copies. Our team will reply with availability and a quotation.</p>
-            <Link href="/bulk-orders" className="btn mt-6 !bg-sun !text-navy hover:!bg-white">Request a quotation</Link>
-          </div>
-          <div className="relative mx-auto h-60 w-full max-w-md md:h-full md:min-h-72"><div className="absolute inset-x-6 bottom-0 h-[78%] rounded-t-full bg-[#17427f]" /><Shiva pose="teacher" sizes="420px" className="!absolute inset-x-4 bottom-2 h-[88%]" /></div>
-        </div>
-      </section>
-
-      <section aria-label="Shopping with us" className="wrap pt-12">
-        <ul className="grid gap-6 sm:grid-cols-3">
-          {facts.map((f) => <li key={f.t} className="flex items-center gap-4"><Shiva pose={f.m} sizes="80px" className="size-20 shrink-0" /><div><h3>{f.t}</h3><p className="leading-snug">{f.d}</p></div></li>)}
+      <section aria-labelledby="series" className="wrap pt-11">
+        <Title id="series" href="/series" more="Explore All Series">Our Publication Series</Title>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {MAIN_SERIES.map(({ slug, I }) => {
+            const x = seriesBy(slug), b = all.find((k) => k.series === slug) ?? computerCover(5);
+            return (
+              <li key={slug}><Link href={`/series/${slug}`} className="group flex h-full flex-col rounded-2xl p-5" style={{ background: x.tint }}>
+                <span className="flex items-center gap-3"><I size={38} strokeWidth={2} style={{ color: x.accent }} className="shrink-0" aria-hidden /><span className="font-display text-[1.3rem] font-bold leading-[1.12]" style={{ color: x.ink }}>{x.name}{slug !== COMPUTER && " Series"}</span></span>
+                <span className="mt-3 grid grow grid-cols-[1fr_47%] gap-3"><span className="flex flex-col"><span className="leading-snug text-navy">{x.line}</span><span className="go mt-auto" style={{ background: x.accent }}><ArrowRight size={18} aria-hidden /></span></span><span className="block pr-2"><span className="lift block"><BookCover book={b} sizes="150px" className="turned" /></span></span></span>
+              </Link></li>
+            );
+          })}
         </ul>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {others.map((x) => <li key={x.slug}><Link href={`/series/${x.slug}`} className="group flex h-full items-center gap-3 rounded-xl border border-line bg-white p-3 hover:border-blue"><span className="h-12 w-9 shrink-0 rounded-[2px_4px_4px_2px]" style={{ background: x.color }} aria-hidden /><span className="leading-tight"><span className="block font-display text-[1.05rem] font-bold text-navy">{x.name}</span><span className="text-[0.95rem]">{x.line.replace(/\.$/, "")}</span></span></Link></li>)}
+        </ul>
+      </section>
+
+      {best.length > 0 && (
+        <section aria-labelledby="best" className="wrap pt-11">
+          <Title id="best" href="/books?sort=bestselling" more="View All Bestsellers">Bestselling Books</Title>
+          <BookRow label="bestselling books">
+            {best.map((b) => (
+              <li key={b.id} className="group relative flex w-40 shrink-0 snap-start flex-col text-center sm:w-44">
+                <div className="pr-3 pb-5"><div className="lift"><BookCover book={b} sizes="180px" className="turned" /></div></div>
+                <h3 className="!text-[1.0625rem] !leading-snug"><Link href={`/books/${b.slug}`} className="after:absolute after:inset-0 after:content-['']">{b.title}</Link></h3>
+                <div className="relative z-10 mt-auto flex items-center justify-center gap-1"><Price mrp={b.mrp} price={b.price} /><WishButton id={b.id} title={b.title} /></div>
+                <div className="relative z-10"><AddButton small id={b.id} title={b.title} stock={b.stock} /></div>
+              </li>
+            ))}
+          </BookRow>
+        </section>
+      )}
+
+      <section aria-labelledby="computer" className="wrap pt-12">
+        <div className="relative grid items-center gap-x-6 overflow-hidden rounded-[20px] bg-[#cfe7fd] px-6 md:grid-cols-[auto_1fr_auto] lg:px-8">
+          <svg viewBox="0 0 1000 200" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden><path d="M0 150C180 90 260 200 470 180S780 60 1000 110V200H0Z" fill="#a5d2fa" opacity=".7" /></svg>
+          <Shiva pose="laptop" sizes="240px" className="mx-auto mt-5 h-44 w-52 md:mt-4 md:h-52" />
+          <div className="relative py-4 text-center md:py-6"><h2 id="computer" className="!text-[clamp(1.6rem,1.2rem+1.4vw,2.2rem)] font-extrabold italic">Computer Books<br />for Std. 1 to 10</h2><Link href={`/series/${COMPUTER}`} className="btn mt-4">{hasComputer.length ? "See the books" : "Know more"}<ArrowRight size={18} aria-hidden /></Link></div>
+          <div className="relative flex items-center justify-center gap-6 pb-6 md:py-6">
+            <ul className="space-y-1.5 rounded-xl bg-white/70 px-4 py-3 text-navy">{["As per latest syllabus", "Activity-based learning", "Step-by-step practice", "Builds digital skills"].map((t) => <li key={t} className="flex items-center gap-2"><svg viewBox="0 0 20 20" className="size-5 shrink-0" aria-hidden><circle cx="10" cy="10" r="10" fill="#1fa347" /><path d="m5.500 10.500 3 3 6-6.500" fill="none" stroke="#fff" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" /></svg>{t}</li>)}</ul>
+            <div className="hidden w-32 pr-3 lg:block"><BookCover book={hasComputer[0] ?? computerCover(5)} sizes="130px" className="turned" /></div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="portal" className="wrap pt-8">
+        <div className="grid gap-6 rounded-[20px] bg-[#e4f0fd] p-5 lg:grid-cols-[17rem_1fr] lg:p-6">
+          <div className="flex items-start gap-4 lg:border-r lg:border-[#bcd3ee] lg:pr-5"><MonitorSmartphone size={52} strokeWidth={1.7} className="shrink-0 text-blue" aria-hidden /><div><h2 id="portal" className="!text-2xl">Access Your ERP Portal</h2><p className="mt-1.5 leading-snug">A unified platform for classes, schools, students and parents.</p></div></div>
+          <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {portals.map(({ t, d, href, I, c, bg }) => {
+              const body = <><I size={34} strokeWidth={2} style={{ color: c }} aria-hidden /><span className="mt-1.5 block font-display text-[1.15rem] font-bold text-navy">{t}</span><span className="mb-3 block leading-snug">{d}</span>{href ? <span className="go ml-auto mt-auto" style={{ background: c }}><ArrowRight size={18} aria-hidden /></span> : <span className="tag mt-auto self-start !bg-white !text-navy ring-1 ring-line">Coming soon</span>}</>;
+              const cls = "group flex h-full flex-col rounded-2xl border-2 border-white p-3.5 shadow-sm sm:p-4";
+              return <li key={t}>{href ? <a href={href} className={cls} style={{ background: bg }}>{body}</a> : <div className={cls} style={{ background: bg }}>{body}</div>}</li>;
+            })}
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="schools" className="wrap pt-8">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-[20px] bg-sun-soft px-6 pt-5 md:flex-nowrap md:px-9 md:pt-0">
+          <div className="grow md:py-7"><h2 id="schools" className="!text-2xl">Buying for a school, class or library?</h2><p className="mt-1 text-lg">Send us the titles and number of copies. Our team will reply with a quotation.</p></div>
+          <Link href="/bulk-orders" className="btn shrink-0">Request a quotation</Link><Shiva pose="teacher" sizes="220px" className="mx-auto h-36 w-48 shrink-0 md:mx-0 md:self-end" />
+        </div>
       </section>
     </>
   );

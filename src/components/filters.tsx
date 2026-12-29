@@ -14,7 +14,7 @@ const Group = ({ title, name, options, on }: { title: string; name: string; opti
   </fieldset>
 );
 
-const SORTS: [string, string][] = [["featured", "Featured"], ["newest", "Newest"], ["price-low", "Price, low to high"], ["price-high", "Price, high to low"], ["title", "Title, A to Z"]];
+const SORTS: [string, string][] = [["featured", "Featured"], ["bestselling", "Bestselling"], ["newest", "Newest"], ["price-low", "Price, low to high"], ["price-high", "Price, high to low"], ["title", "Title, A to Z"]];
 
 /** Works as a plain GET form without JavaScript; with it, results update as you choose. */
 export function Browse({ f, facets, total, children }: { f: Filters; facets: Facets; total: number; children: React.ReactNode }) {

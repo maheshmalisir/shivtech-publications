@@ -18,7 +18,7 @@ export async function pay(p: PayInfo): Promise<"paid" | "checking" | "closed"> {
   return new Promise((done) => {
     new window.Razorpay!({
       key: p.key, order_id: p.orderId, amount: p.amount, currency: "INR", name: "Shivtech Publications", description: `Order ${p.number}`,
-      image: `${location.origin}/brand/icon-192.png`, prefill: { name: p.name, email: p.email, contact: `+91${p.phone}` }, theme: { color: "#011a40" },
+      image: `${location.origin}/brand/icon-192.png`, prefill: { name: p.name, email: p.email, contact: `+91${p.phone}` }, theme: { color: "#06408f" },
       handler: async (r: Paid) => done((await confirmPayment(r.razorpay_order_id, r.razorpay_payment_id, r.razorpay_signature).catch(() => ({ ok: false }))).ok ? "paid" : "checking"),
       modal: { confirm_close: true, ondismiss: () => done("closed") },
     }).open();

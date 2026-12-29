@@ -1,22 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Anek Latin Variable", "Mukta", system-ui, sans-serif;
+  --font-display: "Fira Sans", "Mukta", system-ui, sans-serif;
+  --font-cover: "Anek Latin Variable", "Mukta", system-ui, sans-serif;
   --font-sans: "Mukta", system-ui, sans-serif;
 
   /* Taken from the logo (navy) and Shiva's artwork (blue, orange, yellow, cape red, leaf green) */
-  --color-navy: #011a40;
-  --color-ink: #1b2f52;
-  --color-mute: #52627f;
+  --color-navy: #071c55;
+  --color-ink: #24345c;
+  --color-mute: #56648a;
   --color-line: #dbe4f0;
-  --color-paper: #f5f9fe;
+  --color-paper: #f3f8fe;
   --color-sky: #dfeffe;
-  --color-blue: #1767d2;
-  --color-blue-deep: #0b4597;
+  --color-blue: #0f5cc0;
+  --color-blue-deep: #06408f;
   --color-orange: #f28c0f;
-  --color-sun: #ffc62b;
+  --color-sun: #ffc21a;
   --color-sun-soft: #ffedbf;
-  --color-red: #d93a20;
+  --color-red: #d4183d;
   --color-coral-soft: #ffe0d8;
   --color-green: #23913f;
   --color-leaf-soft: #dbf3de;
@@ -28,7 +29,7 @@
 @layer base {
   html { scroll-padding-top: 6rem; }
   body { background: #fff; color: var(--color-ink); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
-  h1, h2, h3, h4 { font-family: var(--font-display); font-stretch: 106%; font-weight: 700; color: var(--color-navy); line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; color: var(--color-navy); line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; }
   h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem); }
   h2 { font-size: clamp(1.6rem, 1.25rem + 1.5vw, 2.25rem); }
   h3 { font-size: 1.25rem; }
@@ -43,13 +44,20 @@
 
 @layer components {
   .wrap { width: 100%; max-width: 78rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2rem); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.875rem; padding: 0.4rem 1.35rem; border-radius: 10px; font-family: var(--font-display); font-weight: 650; font-size: 1.0625rem; line-height: 1.2; text-align: center; background: var(--color-navy); color: #fff; transition: background-color 0.15s, transform 0.15s var(--ease-out); }
-  .btn:hover { background: var(--color-blue-deep); }
+  /* Section heading with the short yellow rule */
+  .rule::after { content: ""; display: block; width: 4rem; height: 4px; margin-top: 0.45rem; border-radius: 4px; background: var(--color-sun); }
+  .more { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; font-family: var(--font-display); font-weight: 600; color: var(--color-blue-deep); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+  .more svg { transition: transform 0.2s var(--ease-out); }
+  .more:hover svg { transform: translateX(3px); }
+  .go { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 99px; color: #fff; transition: transform 0.25s var(--ease-out); }
+  .group:hover .go { transform: translateX(4px); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.875rem; padding: 0.4rem 1.5rem; border-radius: 99px; font-family: var(--font-display); font-weight: 600; font-size: 1.0625rem; line-height: 1.2; text-align: center; background: var(--color-blue-deep); color: #fff; transition: background-color 0.15s, transform 0.15s var(--ease-out); }
+  .btn:hover { background: var(--color-blue); }
   .btn:active { transform: translateY(1px); }
   .btn:disabled { opacity: 0.55; }
-  .btn-line { background: #fff; color: var(--color-navy); box-shadow: inset 0 0 0 1.5px var(--color-navy); }
+  .btn-line { background: #fff; color: var(--color-navy); box-shadow: inset 0 0 0 1.5px var(--color-blue-deep); }
   .btn-line:hover { background: var(--color-sky); }
-  .btn-sm { min-height: 2.375rem; padding: 0.25rem 0.9rem; font-size: 0.975rem; border-radius: 8px; }
+  .btn-sm { min-height: 2.375rem; padding: 0.25rem 0.9rem; font-size: 0.975rem; }
   .btn-danger { background: #fff; color: #a82812; box-shadow: inset 0 0 0 1.5px #e5b0a5; }
   .btn-danger:hover { background: var(--color-coral-soft); }
   .link { color: var(--color-blue-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -73,6 +81,8 @@
   /* A book standing up: spine highlight on the left, page edge on the right */
   .book { container-type: inline-size; position: relative; aspect-ratio: 3 / 4; border-radius: 2px 5px 5px 2px; overflow: hidden; box-shadow: 0 1px 1px rgb(1 26 64 / 0.2), 0 10px 18px -8px rgb(1 26 64 / 0.45); }
   .book::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / 0.2) 0, rgb(255 255 255 / 0.28) 1.6%, transparent 3.6%, rgb(0 0 0 / 0.14) 4.6%, transparent 6.4%); }
+  /* The same book turned slightly, so its pages show */
+  .turned { transform: perspective(60rem) rotateY(-17deg); transform-origin: left; box-shadow: 1px 0 0 #fff, 2px 0 0 #cfd8e6, 3px 1px 0 #fff, 4px 1px 0 #cfd8e6, 5px 1px 0 #fff, 6px 2px 0 #cfd8e6, 7px 2px 0 #fff, 8px 2px 0 #aebbd0, 14px 14px 20px -8px rgb(7 28 85 / 0.4); }
   .lift { transition: transform 0.3s var(--ease-out); }
   .group:hover .lift { transform: translateY(-6px) rotate(-1.2deg); }
 
@@ -88,4 +98,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  body > div, body > header, body > nav, body > footer, body > a { display: none !important; }
+  body { font-size: 11pt; }
 }

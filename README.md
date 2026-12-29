@@ -24,7 +24,7 @@ For production: `npm run build && npm start`, with the same variables set on the
 | Where | What |
 | --- | --- |
 | Server environment (`.env.example`) | Database, site address, Razorpay keys, email server. Never commit these. |
-| Admin > Settings | Delivery fee and free delivery value (off by default), cash on delivery, contact details, top bar message |
+| Admin > Settings | Delivery fee and free delivery value (off by default), cash on delivery, contact details, top bar message, ERP portal links |
 | Admin > Books, Banners | Prices, stock, covers, sample pages, homepage banners |
 | `src/lib/catalogue.ts` | Series names, colours and text; classes; subjects |
 | `src/lib/policies.ts` | Draft shipping, returns, privacy and terms text. Review before launch. |

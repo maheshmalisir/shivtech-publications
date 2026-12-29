@@ -12,7 +12,12 @@ export const DEFAULTS = {
   contactWhatsapp: "",
   contactEmail: "",
   contactAddress: "",
-  announcement: "",
+  announcement: "New books for 2026–27 now available!",
+  // Portal sign-in pages. Blank shows "Coming soon".
+  portalClasses: "",
+  portalSchools: "",
+  portalStudents: "",
+  portalParents: "",
 };
 export type Settings = typeof DEFAULTS;
 

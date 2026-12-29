@@ -90,6 +90,7 @@ export async function moveOrder(form: FormData) {
 
 const Banner = z.object({
   title: text("a heading", 120, 3), subtitle: optional(200), ctaLabel: text("the button text", 40), ctaHref: z.string().trim().regex(/^\/(?![/\\])\S*$/, "Use a page on this site, starting with /"),
+  cta2Label: optional(40), cta2Href: z.union([z.literal(""), z.string().trim().regex(/^\/(?![/\\])\S*$/, "Use a page on this site, starting with /")]), art: z.enum(["covers", "stack"]),
   theme: z.enum(["sky", "sun", "coral", "leaf"]), mascot: oneOf(MASCOTS, "a pose"), sort: whole("the position"), active: flag,
 });
 export async function saveBanner(_: FormState, form: FormData): Promise<FormState> {
@@ -118,9 +119,11 @@ export async function updateEnquiry(form: FormData) {
   refresh();
 }
 
+const portal = z.union([z.literal(""), z.url({ protocol: /^https$/, error: "Enter a full address starting with https://" })]);
 const Settings = z.object({
   shippingFee: paise("the delivery fee", 0), freeShippingAbove: paise("an order value", 0), codEnabled: flag, announcement: optional(140),
   contactPhone: optional(40), contactWhatsapp: optional(40), contactEmail: z.union([z.literal(""), z.email("Enter a valid email address")]), contactAddress: optional(400),
+  portalClasses: portal, portalSchools: portal, portalStudents: portal, portalParents: portal,
 });
 export async function saveSettings(_: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();

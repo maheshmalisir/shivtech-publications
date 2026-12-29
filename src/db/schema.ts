@@ -114,10 +114,13 @@ export const orderEvents = pgTable("order_events", {
 
 export const banners = pgTable("banners", {
   id: serial("id").primaryKey(),
-  title: text("title").notNull(),
+  title: text("title").notNull(), // text after | is highlighted
   subtitle: text("subtitle").notNull().default(""),
   ctaLabel: text("cta_label").notNull().default("Shop now"),
   ctaHref: text("cta_href").notNull().default("/books"),
+  cta2Label: text("cta2_label").notNull().default(""),
+  cta2Href: text("cta2_href").notNull().default(""),
+  art: text("art", { enum: ["covers", "stack"] }).notNull().default("covers"),
   theme: text("theme", { enum: ["sky", "sun", "coral", "leaf"] }).notNull().default("sky"),
   mascot: text("mascot").notNull().default("backpack"),
   imageUrl: text("image_url"), // full-bleed artwork replaces the built-in layout

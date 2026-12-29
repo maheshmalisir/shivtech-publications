@@ -25,7 +25,7 @@ export default async function Books({ searchParams }: { searchParams: SP }) {
   return (
     <div className="wrap pt-5">
       <Crumbs items={[["All books"]]} />
-      <h1 className="mb-8 mt-3">{f.q ? <>Results for “{f.q}”</> : "All books"}</h1>
+      <h1 className="mb-8 mt-3">{f.q ? <>Results for “{f.q}”</> : f.sort === "bestselling" ? "Best sellers" : f.sort === "newest" ? "New arrivals" : "All books"}</h1>
       <Browse f={f} facets={options} total={total}>
         {rows.length ? <BookGrid books={rows} eager={4} /> : <Empty pose="observe" title="No books match">Try fewer filters or another word. You can also <Link className="link" href="/books">see all books</Link>.</Empty>}
         {pages > 1 && (
