@@ -8,3 +8,4 @@ export const STATUS_LABEL: Record<string, string> = {
   pending: "Awaiting payment", confirmed: "Confirmed", packed: "Packed", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled",
   unpaid: "Unpaid", paid: "Paid", refunded: "Refunded", razorpay: "Online payment", cod: "Cash on delivery",
 };
+export const daysAgo = (n: number) => new Date(Date.now() - n * 864e5);

@@ -4,7 +4,7 @@ import { Head, Status } from "@/components/admin-ui";
 import { db } from "@/db";
 import { books, enquiries, orders } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
-import { dayTime, rupees } from "@/lib/format";
+import { dayTime, daysAgo, rupees } from "@/lib/format";
 import { releaseExpired } from "@/lib/orders";
 import { onlinePaymentReady } from "@/lib/settings";
 
@@ -13,7 +13,7 @@ export default async function Overview() {
   await releaseExpired();
   const live = inArray(orders.status, ["confirmed", "packed", "shipped", "delivered"]);
   const [[sales], [toPack], [toShip], [fresh], low, recent] = await Promise.all([
-    db.select({ n: count(), sum: sql<string>`coalesce(sum(${orders.total}), 0)` }).from(orders).where(and(live, gte(orders.createdAt, sql`now() - interval '30 days'`))),
+    db.select({ n: count(), sum: sql<string>`coalesce(sum(${orders.total}), 0)` }).from(orders).where(and(live, gte(orders.createdAt, daysAgo(30)))),
     db.select({ n: count() }).from(orders).where(eq(orders.status, "confirmed")), db.select({ n: count() }).from(orders).where(eq(orders.status, "packed")),
     db.select({ n: count() }).from(enquiries).where(eq(enquiries.status, "new")),
     db.select().from(books).where(and(eq(books.active, true), eq(books.comingSoon, false), lte(books.stock, 10))).orderBy(asc(books.stock)).limit(8),

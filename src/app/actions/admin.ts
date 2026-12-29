@@ -74,7 +74,8 @@ export async function quickBook(form: FormData) {
 }
 export async function deleteBook(form: FormData) {
   await requireAdmin();
-  const [b] = await db.delete(books).where(eq(books.id, id.parse(form.get("id")))).returning();
+  const [b] = await db.select().from(books).where(eq(books.id, id.parse(form.get("id"))));
+  if (b) await db.delete(books).where(eq(books.id, b.id));
   if (b) for (const u of [b.coverUrl, b.samplePdfUrl, ...b.samplePages]) await removeFile(u);
   redirect("/admin/books");
 }
@@ -89,8 +90,8 @@ export async function moveOrder(form: FormData) {
 }
 
 const Banner = z.object({
-  title: text("a heading", 120, 3), subtitle: optional(200), ctaLabel: text("the button text", 40), ctaHref: z.string().trim().regex(/^\/(?![/\\])\S*$/, "Use a page on this site, starting with /"),
-  cta2Label: optional(40), cta2Href: z.union([z.literal(""), z.string().trim().regex(/^\/(?![/\\])\S*$/, "Use a page on this site, starting with /")]), art: z.enum(["covers", "stack"]),
+  title: text("a heading", 120, 3), subtitle: optional(200), ctaLabel: text("the button text", 40), ctaHref: z.string().trim().max(400, "This address is too long").regex(/^\/(?![/\\])\S*$/, "Use a page on this site, starting with /"),
+  cta2Label: optional(40), cta2Href: z.union([z.literal(""), z.string().trim().max(400, "This address is too long").regex(/^\/(?![/\\])\S*$/, "Use a page on this site, starting with /")]), art: z.enum(["covers", "stack"]),
   theme: z.enum(["sky", "sun", "coral", "leaf"]), mascot: oneOf(MASCOTS, "a pose"), sort: whole("the position"), active: flag,
 });
 export async function saveBanner(_: FormState, form: FormData): Promise<FormState> {
@@ -107,7 +108,8 @@ export async function saveBanner(_: FormState, form: FormData): Promise<FormStat
 }
 export async function deleteBanner(form: FormData) {
   await requireAdmin();
-  const [b] = await db.delete(banners).where(eq(banners.id, id.parse(form.get("id")))).returning();
+  const [b] = await db.select().from(banners).where(eq(banners.id, id.parse(form.get("id"))));
+  if (b) await db.delete(banners).where(eq(banners.id, b.id));
   await removeFile(b?.imageUrl ?? null);
   redirect("/admin/banners");
 }
@@ -132,7 +134,7 @@ export async function saveSettings(_: FormState, form: FormData): Promise<FormSt
   if (fail) return fail;
   for (const key of Object.keys(DEFAULTS) as (keyof typeof DEFAULTS)[]) {
     const value = String(data[key]);
-    await db.insert(settings).values({ key, value }).onConflictDoUpdate({ target: settings.key, set: { value } });
+    await db.insert(settings).values({ key, value }).onDuplicateKeyUpdate({ set: { value } });
   }
   refresh();
   return { ok: true, message: "Settings saved. The store is using them now." };

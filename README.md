@@ -2,22 +2,34 @@
 
 Online bookstore, checkout and admin for Shivtech Publications.
 
-**Built with** Next.js 16 (App Router), TypeScript, PostgreSQL with Drizzle ORM, Tailwind CSS 4, Razorpay.
+**Built with** Next.js 16 (App Router), TypeScript, MySQL or MariaDB with Drizzle ORM, Tailwind CSS 4, Razorpay.
 
 ## Run it
 
-Needs Node.js 22 and PostgreSQL 14 or newer.
+Needs Node.js 22 and MySQL 8 or MariaDB 10.6 or newer.
 
 ```bash
 npm install
-cp .env.example .env          # fill in DATABASE_URL and SITE_URL
-npm run db:migrate            # creates the tables
-npm run db:seed               # loads the 22-book catalogue and homepage banners
-npm run admin:create -- you@example.com "Your Name"   # prints a password
+cp .env.example .env          # fill in the database, SITE_URL and the first admin
 npm run dev                   # http://localhost:3000, admin at /admin
 ```
 
-For production: `npm run build && npm start`, with the same variables set on the host. Run `npm run db:migrate` on each release.
+When the server starts it prepares the database by itself: it creates or updates the tables, loads the 22-book catalogue into an empty database, and creates the first admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The same steps by hand: `npm run db:migrate`, `npm run db:seed`, `npm run admin:create -- you@example.com "Your Name"`.
+
+For production: `npm run build && npm start`, with the same variables set on the host.
+
+The last version that used PostgreSQL is kept on the `postgres-version` branch.
+
+## Put it on Hostinger (Unlimited plan)
+
+1. In hPanel create a MySQL database. Note its name, user and password.
+2. Add a website, choose **Node.js web app**, and connect this GitHub repository and branch. Choose Node.js 22, build command `npm run build`, start command `npm start`. Choose India as the server location.
+3. Add the environment variables: `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `SITE_URL` (with `https://`), `ADMIN_EMAIL`, `ADMIN_PASSWORD` (10 characters or more), and `SITE_PASSWORD` to keep the site private while testing.
+4. Deploy, open the site, log in at `/admin`, then remove `ADMIN_PASSWORD` from the variables.
+5. Create a mailbox and set `SMTP_HOST=smtp.hostinger.com`, `SMTP_PORT=465`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`.
+6. Add the Razorpay test keys, then the live keys. To open the store to everyone, remove `SITE_PASSWORD` and restart the app.
+
+These steps follow Hostinger's help pages and have not been run on a real Hostinger account yet.
 
 ## Settings
 
@@ -52,10 +64,9 @@ Rules worth keeping:
 
 ## Tests
 
-Use a separate, throwaway database: the tests place orders.
+Use a separate, empty, throwaway database: the tests place orders.
 
 ```bash
-ADMIN_PASSWORD=admin-test-123 npm run admin:create -- admin@example.com Admin
 npx playwright install chromium
 npm run build && npm run test:e2e
 ```

@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import sharp from "sharp";
 import { db } from "@/db";
 import { files } from "@/db/schema";
@@ -10,8 +10,15 @@ const given = (f: FormDataEntryValue | null): f is File => f instanceof File && 
 
 async function store(mime: string, data: Buffer) {
   const id = randomBytes(12).toString("base64url");
-  await db.insert(files).values({ id, mime, data });
+  const MB = 1024 * 1024;
+  await db.transaction(async (tx) => {
+    for (let part = 0; part * MB < data.length; part++) await tx.insert(files).values({ id, part, mime, data: data.subarray(part * MB, (part + 1) * MB) });
+  });
   return `/media/${id}`;
+}
+export async function readFile(id: string) {
+  const parts = await db.select().from(files).where(eq(files.id, id)).orderBy(asc(files.part));
+  return parts.length ? { mime: parts[0].mime, data: Buffer.concat(parts.map((p) => p.data)) } : null;
 }
 /** Re-encodes every image, which also strips anything hidden in the upload. */
 export async function saveImage(f: FormDataEntryValue | null, width: number) {

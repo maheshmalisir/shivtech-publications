@@ -1,19 +1,12 @@
 {
   "version": "7",
-  "dialect": "postgresql",
+  "dialect": "mysql",
   "entries": [
     {
       "idx": 0,
-      "version": "7",
-      "when": 1798521783532,
+      "version": "5",
+      "when": 1798529268559,
       "tag": "0000_init",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1798522655918,
-      "tag": "0001_banner_buttons",
       "breakpoints": true
     }
   ]

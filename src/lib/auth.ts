@@ -48,17 +48,18 @@ export async function requireAdmin() {
   return u;
 }
 
+/** Rate limit keys hold visitor input, so long ones are hashed to fit the column. */
+const short = (k: string) => (k.length > 150 ? sha(k) : k);
 /** Returns false once `max` attempts are used within the window. */
-export async function allow(key: string, max: number, minutes: number) {
-  const resetAt = new Date(Date.now() + minutes * 60e3);
-  const [row] = await db.insert(rateLimits).values({ key, count: 1, resetAt }).onConflictDoUpdate({
-    target: rateLimits.key,
-    set: {
-      count: sql`case when ${rateLimits.resetAt} < now() then 1 else ${rateLimits.count} + 1 end`,
-      resetAt: sql`case when ${rateLimits.resetAt} < now() then excluded.reset_at else ${rateLimits.resetAt} end`,
-    },
-  }).returning();
-  return row.count <= max;
+export async function allow(name: string, max: number, minutes: number) {
+  const key = short(name), now = sql.param(new Date(), rateLimits.resetAt), resetAt = new Date(Date.now() + minutes * 60e3);
+  // MySQL applies these in column order, so count is worked out before reset_at moves.
+  await db.insert(rateLimits).values({ key, count: 1, resetAt }).onDuplicateKeyUpdate({ set: {
+    count: sql`if(${rateLimits.resetAt} < ${now}, 1, ${rateLimits.count} + 1)`,
+    resetAt: sql`if(${rateLimits.resetAt} < ${now}, ${sql.param(resetAt, rateLimits.resetAt)}, ${rateLimits.resetAt})`,
+  } });
+  const [row] = await db.select().from(rateLimits).where(eq(rateLimits.key, key));
+  return (row?.count ?? 1) <= max;
 }
 /** Clears a counter after a success, so only failures add up. */
-export const forgive = (key: string) => db.delete(rateLimits).where(eq(rateLimits.key, key));
+export const forgive = (name: string) => db.delete(rateLimits).where(eq(rateLimits.key, short(name)));

@@ -2,10 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  typescript: { tsconfigPath: "tsconfig.build.json" }, // leaves out tests and tools, which a host may not install
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
-  experimental: { serverActions: { bodySizeLimit: "12mb" } },
+  // The proxy (site password) buffers uploads, and cuts them at 10 MB unless told otherwise.
+  experimental: { serverActions: { bodySizeLimit: "12mb" }, proxyClientMaxBodySize: "13mb" },
   async headers() {
     return [
       {

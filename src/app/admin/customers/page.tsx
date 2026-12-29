@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { and, count, desc, eq, ilike, inArray, max, or, sum } from "drizzle-orm";
+import { and, count, desc, eq, like as contains, inArray, max, or, sum } from "drizzle-orm";
 import { Head, pageNo, Pager } from "@/components/admin-ui";
 import { db } from "@/db";
 import { orders, users } from "@/db/schema";
@@ -13,7 +13,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
   const sp = await searchParams; const page = pageNo(sp.page), q = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "", like = `%${q.replace(/[%_\\]/g, "")}%`;
   const rows = await db.select({ id: users.id, name: users.name, email: users.email, phone: users.phone, at: users.createdAt, n: count(orders.id), spent: sum(orders.total), last: max(orders.createdAt) }).from(users)
     .leftJoin(orders, and(eq(orders.userId, users.id), inArray(orders.status, ["confirmed", "packed", "shipped", "delivered"])))
-    .where(and(eq(users.role, "customer"), q ? or(ilike(users.name, like), ilike(users.email, like), ilike(users.phone, like)) : undefined)).groupBy(users.id).orderBy(desc(users.id)).limit(SIZE + 1).offset((page - 1) * SIZE);
+    .where(and(eq(users.role, "customer"), q ? or(contains(users.name, like), contains(users.email, like), contains(users.phone, like)) : undefined)).groupBy(users.id).orderBy(desc(users.id)).limit(SIZE + 1).offset((page - 1) * SIZE);
   return (
     <>
       <Head title="Customers" /><p className="-mt-3 mb-5">People with an account. Guest buyers appear in Orders.</p>

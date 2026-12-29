@@ -15,4 +15,4 @@ http.createServer((req, res) => {
     if (action === "capture") captured.add(pid);
     send(200, { id: pid, order_id: oid, amount: orders.get(oid), currency: "INR", status: pid.startsWith("pay_fail") ? "failed" : pid.startsWith("pay_cap") || captured.has(pid) ? "captured" : "authorized" });
   });
-}).listen(4010, "127.0.0.1");
+}).listen(Number(process.argv[2] ?? 4100), "127.0.0.1");

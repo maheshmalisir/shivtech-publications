@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { and, desc, eq, ilike, or } from "drizzle-orm";
+import { and, desc, eq, like as contains, or } from "drizzle-orm";
 import { Head, pageNo, Pager, Status, Tabs } from "@/components/admin-ui";
 import { db } from "@/db";
 import { ORDER_STATUSES, orders } from "@/db/schema";
@@ -14,7 +14,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const st = ORDER_STATUSES.find((s) => s === sp.status), page = pageNo(sp.page), q = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
   const like = `%${q.replace(/[%_\\]/g, "")}%`;
-  const rows = await db.select().from(orders).where(and(st ? eq(orders.status, st) : undefined, q ? or(ilike(orders.number, like), ilike(orders.name, like), ilike(orders.phone, like), ilike(orders.email, like)) : undefined)).orderBy(desc(orders.id)).limit(SIZE + 1).offset((page - 1) * SIZE);
+  const rows = await db.select().from(orders).where(and(st ? eq(orders.status, st) : undefined, q ? or(contains(orders.number, like), contains(orders.name, like), contains(orders.phone, like), contains(orders.email, like)) : undefined)).orderBy(desc(orders.id)).limit(SIZE + 1).offset((page - 1) * SIZE);
   const href = (o: { status?: string; page?: number }) => { const d = new URLSearchParams(); const s = o.status ?? st ?? ""; if (s) d.set("status", s); if (q) d.set("q", q); if (o.page && o.page > 1) d.set("page", String(o.page)); return `/admin/orders?${d}`; };
   return (
     <>

@@ -19,10 +19,11 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   const { data, fail } = parseForm(z.object({ name: text("your name", 100, 2), email, phone, password }), form);
   if (fail) return fail;
   if (!(await allow(`register:${await ip()}`, 20, 60))) return slow;
-  const [u] = await db.insert(users).values({ name: data.name, email: data.email, phone: data.phone, passwordHash: await hashPassword(data.password) }).onConflictDoNothing().returning();
+  const passwordHash = await hashPassword(data.password);
+  const userId = await db.insert(users).values({ name: data.name, email: data.email, phone: data.phone, passwordHash }).then(([r]) => r.insertId, (e) => { if (e?.cause?.code === "ER_DUP_ENTRY") return 0; throw e; });
   const values = { name: data.name, email: data.email, phone: data.phone };
-  if (!u) return { errors: { email: "An account with this email already exists. Log in instead." }, values };
-  await startSession(u.id);
+  if (!userId) return { errors: { email: "An account with this email already exists. Log in instead." }, values };
+  await startSession(userId);
   redirect(safeNext(form.get("next")));
 }
 
@@ -61,8 +62,9 @@ export async function forgotPassword(_: FormState, form: FormData): Promise<Form
 export async function resetPassword(_: FormState, form: FormData): Promise<FormState> {
   const { data, fail } = parseForm(z.object({ token: z.string().max(200), password }), form);
   if (fail) return fail;
-  const [r] = await db.delete(passwordResets).where(and(eq(passwordResets.id, sha(data.token)), gt(passwordResets.expiresAt, new Date()))).returning();
-  if (!r) return { message: "This link has expired or was already used. Please ask for a new one." };
+  const link = and(eq(passwordResets.id, sha(data.token)), gt(passwordResets.expiresAt, new Date()));
+  const [r] = await db.select().from(passwordResets).where(link);
+  if (!r || !(await db.delete(passwordResets).where(link))[0].affectedRows) return { message: "This link has expired or was already used. Please ask for a new one." };
   await db.update(users).set({ passwordHash: await hashPassword(data.password) }).where(eq(users.id, r.userId));
   await db.delete(sessions).where(eq(sessions.userId, r.userId));
   await db.delete(passwordResets).where(eq(passwordResets.userId, r.userId));

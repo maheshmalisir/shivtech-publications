@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { and, asc, count, desc, eq, gte, ilike, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, like as contains, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { banners, books } from "@/db/schema";
 import { CLASSES, classOf, COMPUTER } from "./catalogue";
@@ -32,9 +32,9 @@ export function searchSql(q: string): SQL | undefined {
     const num = w.match(/^(\d{1,2})(st|nd|rd|th)?$/);
     const alias = ({ math: "maths", mathematics: "maths", bio: "biology", chem: "chemistry", mhtcet: "cet", history: "social", geography: "social" } as Record<string, string>)[w] ?? w;
     const like = `%${alias}%`;
-    if (num) return or(eq(books.standard, Number(num[1])), ilike(books.isbn, `%${num[1]}%`));
+    if (num) return or(eq(books.standard, Number(num[1])), contains(books.isbn, `%${num[1]}%`));
     if (/^\d+$/.test(alias) && alias.length <= 2) return eq(books.standard, Number(alias));
-    return or(ilike(books.title, like), ilike(books.subject, like), ilike(books.series, like), ilike(books.medium, like), ilike(books.isbn, like), ilike(books.code, like), ilike(books.exam, like));
+    return or(contains(books.title, like), contains(books.subject, like), contains(books.series, like), contains(books.medium, like), contains(books.isbn, like), contains(books.code, like), contains(books.exam, like));
   }));
 }
 
