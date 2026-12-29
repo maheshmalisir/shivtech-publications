@@ -71,7 +71,7 @@ const Badge = ({ n, always }: { n: number; always?: boolean }) => (n || always ?
 
 export function HeaderIcons() {
   const { count, wishlist, me } = useStore();
-  const c = "grid min-h-11 min-w-10 place-items-center content-center gap-0.5 rounded-lg px-1.5 text-navy hover:text-blue";
+  const c = "grid min-h-11 min-w-9 sm:min-w-11 place-items-center content-center gap-0.5 rounded-lg px-1 sm:px-1.5 text-navy hover:text-blue";
   const t = "hidden whitespace-nowrap text-[0.95rem] font-semibold leading-none lg:block";
   return (
     <div className="ml-auto flex shrink-0 items-center lg:ml-0 lg:gap-2 xl:gap-4">

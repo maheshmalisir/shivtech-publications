@@ -52,7 +52,7 @@ export async function Header() {
         </div>
       </div>
       <header className="z-40 border-b border-line bg-white max-lg:sticky max-lg:top-0 lg:border-0">
-        <div className="wrap flex items-center gap-2 py-2.5 sm:gap-3 lg:gap-8 xl:gap-12">
+        <div className="wrap flex items-center gap-1 min-[360px]:gap-2 py-2.5 sm:gap-3 lg:gap-8 xl:gap-12">
           <MobileMenu /><Brand />
           <div className="mx-auto hidden w-full max-w-xl md:block"><SearchBox /></div>
           <HeaderIcons />
