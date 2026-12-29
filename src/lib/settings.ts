@@ -1,0 +1,35 @@
+import "server-only";
+import { cache } from "react";
+import { db } from "@/db";
+import { settings } from "@/db/schema";
+import { rupees } from "./format";
+
+export const DEFAULTS = {
+  shippingFee: "0", // paise. 0 means delivery is included in book prices
+  freeShippingAbove: "0", // paise. 0 means the fee applies to every order
+  codEnabled: "true",
+  contactPhone: "",
+  contactWhatsapp: "",
+  contactEmail: "",
+  contactAddress: "",
+  announcement: "",
+};
+export type Settings = typeof DEFAULTS;
+
+export const getSettings = cache(async (): Promise<Settings> => {
+  const rows = await db.select().from(settings);
+  return { ...DEFAULTS, ...Object.fromEntries(rows.map((r) => [r.key, r.value])) };
+});
+
+export const shippingFor = (subtotal: number, s: Settings) => {
+  const free = Number(s.freeShippingAbove);
+  return subtotal === 0 || (free > 0 && subtotal >= free) ? 0 : Number(s.shippingFee);
+};
+/** One sentence about delivery, matching the current settings. */
+export function deliveryNote(s: Settings) {
+  const fee = Number(s.shippingFee), free = Number(s.freeShippingAbove);
+  if (!fee) return "Delivery is included in the price";
+  return free > 0 ? `Free delivery on orders of ${rupees(free)} and above` : `Delivery ${rupees(fee)} for each order`;
+}
+export const onlinePaymentReady = () => Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
+export const siteUrl = () => (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
