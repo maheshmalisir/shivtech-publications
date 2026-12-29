@@ -12,6 +12,11 @@ export const DEFAULTS = {
   contactWhatsapp: "",
   contactEmail: "",
   contactAddress: "",
+  // Full page addresses. Blank ones are hidden in the footer.
+  socialFacebook: "",
+  socialInstagram: "",
+  socialYoutube: "",
+  socialX: "",
   announcement: "New books for 2026–27 now available!",
   // Portal sign-in pages. Blank shows "Coming soon".
   portalClasses: "",
@@ -35,6 +40,11 @@ export function deliveryNote(s: Settings) {
   const fee = Number(s.shippingFee), free = Number(s.freeShippingAbove);
   if (!fee) return "Delivery is included in the price";
   return free > 0 ? `Free delivery on orders of ${rupees(free)} and above` : `Delivery ${rupees(fee)} for each order`;
+}
+/** wa.me link; a plain 10-digit number is taken as Indian. */
+export function whatsappLink(s: Settings) {
+  const n = s.contactWhatsapp.replace(/\D/g, "");
+  return n && `https://wa.me/${n.length === 10 ? `91${n}` : n}`;
 }
 export const onlinePaymentReady = () => Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
 export const siteUrl = () => (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");

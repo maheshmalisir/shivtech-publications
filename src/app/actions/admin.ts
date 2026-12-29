@@ -123,6 +123,7 @@ const portal = z.union([z.literal(""), z.url({ protocol: /^https$/, error: "Ente
 const Settings = z.object({
   shippingFee: paise("the delivery fee", 0), freeShippingAbove: paise("an order value", 0), codEnabled: flag, announcement: optional(140),
   contactPhone: optional(40), contactWhatsapp: optional(40), contactEmail: z.union([z.literal(""), z.email("Enter a valid email address")]), contactAddress: optional(400),
+  socialFacebook: portal, socialInstagram: portal, socialYoutube: portal, socialX: portal,
   portalClasses: portal, portalSchools: portal, portalStudents: portal, portalParents: portal,
 });
 export async function saveSettings(_: FormState, form: FormData): Promise<FormState> {
