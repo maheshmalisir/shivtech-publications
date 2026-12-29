@@ -71,10 +71,10 @@ const Badge = ({ n, always }: { n: number; always?: boolean }) => (n || always ?
 
 export function HeaderIcons() {
   const { count, wishlist, me } = useStore();
-  const c = "grid min-h-11 min-w-11 place-items-center content-center gap-0.5 rounded-lg px-1.5 text-navy hover:text-blue";
+  const c = "grid min-h-11 min-w-10 place-items-center content-center gap-0.5 rounded-lg px-1.5 text-navy hover:text-blue";
   const t = "hidden whitespace-nowrap text-[0.95rem] font-semibold leading-none lg:block";
   return (
-    <div className="ml-auto flex items-center lg:ml-0 lg:gap-2 xl:gap-4">
+    <div className="ml-auto flex shrink-0 items-center lg:ml-0 lg:gap-2 xl:gap-4">
       <Link href={me ? (me.role === "admin" ? "/admin" : "/account") : "/login"} className={c} aria-label={me ? `Account, signed in as ${me.name}` : "Login or register"}><User size={25} strokeWidth={1.8} aria-hidden /><span className={`${t} max-w-28 truncate`}>{me ? me.name.split(" ")[0] : "Login / Register"}</span></Link>
       <Link href="/wishlist" className={c} aria-label={`Wishlist, ${wishlist.length} saved`}><span className="relative"><Heart size={25} strokeWidth={1.8} aria-hidden /><Badge n={wishlist.length} /></span><span className={t}>Wishlist</span></Link>
       <Link href="/cart" className={c} aria-label={`Cart, ${count} ${count === 1 ? "book" : "books"}`}><span className="relative"><ShoppingCart size={25} strokeWidth={1.8} aria-hidden /><Badge n={count} always /></span><span className={t}>Cart</span></Link>

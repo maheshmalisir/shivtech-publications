@@ -30,7 +30,7 @@ function Slide({ b, books, first }: { b: Banner; books: CoverBook[]; first: bool
         <div className="z-10 pb-2 pt-9 md:pb-14 md:pt-12">
           <div className="relative">
             <Rays className="absolute -left-5 -top-6 hidden size-9 -rotate-[35deg] md:block" />
-            <H className="pop !text-[clamp(1.75rem,0.95rem+3.1vw,3.05rem)] font-extrabold italic !leading-[1.15] !tracking-[-0.02em]">{plain}{strong && <><br /><span className="mt-1.5 inline-block rounded-xl bg-sun px-3 py-1 md:-ml-3">{strong}</span></>}</H>
+            <H className="pop !text-[clamp(1.75rem,1rem+2.3vw,3.05rem)] font-extrabold italic !leading-[1.15] !tracking-[-0.02em]">{plain}{strong && <><br /><span className="mt-1.5 inline-block rounded-xl bg-sun px-3 py-1 md:-ml-3">{strong}</span></>}</H>
           </div>
           <p className="pop mt-4 max-w-[36ch] text-lg leading-relaxed text-navy md:text-[1.3rem]" style={{ animationDelay: "60ms" }}>{b.subtitle}</p>
           <div className="pop mt-5 flex flex-wrap gap-3" style={{ animationDelay: "120ms" }}>
